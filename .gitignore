@@ -1,0 +1,31 @@
+# local config — copy from config.yaml.example and fill in your credentials
+config.yaml
+.env
+
+# venv & build
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# runtime artifacts
+db.sqlite
+db.sqlite-journal
+db.sqlite-wal
+articles/
+logs/
+
+# reconnaissance dumps
+/tmp/bw_*
+probe_*_dump/
+
+# old probe scripts that lived in the repo root during development —
+# the public versions are in probes/ and read credentials from .env.
+/probe*.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store

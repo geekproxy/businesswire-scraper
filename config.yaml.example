@@ -1,0 +1,53 @@
+# Businesswire scraper configuration — copy to config.yaml and fill in.
+# Credentials can also be supplied via environment variables (see .env.example):
+#   BW_PROXY_USERNAME, BW_PROXY_PASSWORD — override proxy.username / proxy.password
+# If the env vars are set, the values in config.yaml are ignored.
+
+# Queries to monitor. Each query is matched as a case-insensitive substring
+# against the title and description of every release in the MRSS feed.
+queries:
+  - "NASDAQ: ADBE"
+  - "NASDAQ: AAPL"
+  - "oil"
+  - "cybersecurity"
+  - "acquisition"
+
+# Residential proxy.
+# Tested with Geekproxy.io. Any provider with these properties works:
+#   * residential IPs (no datacenter ASN)
+#   * sticky sessions ≥ 5 min, ideally multiple sessions in parallel
+#   * geo pinning
+#
+# Geekproxy specifics:
+#   - rotating port 823       — new IP per request
+#   - sticky port pool, e.g. 10000..10010 — each port is a separate sticky
+#     session (its own IP); cycling ports lets us replace a slow IP fast
+#   - country: append "__cr.<code>" to the username
+proxy:
+  host: rs.geekproxy.io
+  rotating_port: 823
+  sticky_port_range: [10000, 10010]   # 11 sticky session slots
+  health_check_timeout: 8              # seconds per port quick GET
+  health_check_url: "https://www.businesswire.com/"
+  username: "YOUR_PROXY_USERNAME"      # or set BW_PROXY_USERNAME env var
+  password: "YOUR_PROXY_PASSWORD"      # or set BW_PROXY_PASSWORD env var
+  country: us            # ISO-2 code; must match locale (en-US ↔ us). Empty disables.
+
+# Source feeds (both listed in businesswire's own robots.txt)
+source:
+  mrss_url: "https://feed.businesswire.com/mrss/home/?rss=G1QFDERJXkJcFVJYWQ=="
+  sitemap_index: "https://bw-prod-sitemap.s3.us-east-1.amazonaws.com/webdmz1.vaprod.businesswire.com/home/smap-bw-mod.xml"
+  english_only: true
+
+# Concurrency and pacing
+runtime:
+  article_concurrency: 5
+  page_timeout_ms: 45000
+  challenge_wait_ms: 12000
+  max_retries: 3
+
+# Output
+storage:
+  articles_dir: articles
+  db_path: db.sqlite
+  log_path: logs/scraper.log
